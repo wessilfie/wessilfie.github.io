@@ -7,9 +7,9 @@ import ThemeWrapper from "@/components/ThemeWrapper";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://essilfie.com"),
-  title: "Will Essilfie",
+  title: "Will Essilfie | Product Leader, Builder & Writer",
   description:
-    "Product leader, builder, and writer working across marketplaces, consumer products, and AI-powered search and discovery.",
+    "Product leader in Brooklyn, NY, building across marketplaces, consumer products, and AI-powered search and discovery.",
   icons: {
     icon: [
       { url: "/img/favicon/favicon.ico", sizes: "any" },
@@ -19,9 +19,9 @@ export const metadata: Metadata = {
     apple: "/img/favicon/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Will Essilfie",
+    title: "Will Essilfie | Product Leader, Builder & Writer",
     description:
-      "Product leader, builder, and writer in Brooklyn.",
+      "Product leader in Brooklyn, NY, building across marketplaces, consumer products, and AI-powered search and discovery.",
     url: "https://essilfie.com",
     siteName: "Will Essilfie",
     locale: "en_US",
@@ -30,9 +30,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Will Essilfie",
+    title: "Will Essilfie | Product Leader, Builder & Writer",
     description:
-      "Product leader, builder, and writer in Brooklyn.",
+      "Product leader in Brooklyn, NY, building across marketplaces, consumer products, and AI-powered search and discovery.",
     creator: "@dearfirstyear",
     images: [{ url: "/img/general/social-nyc.png", width: 1200, height: 630, alt: "Will Essilfie, product leader, builder, and writer. New York subway-inspired wayfinding." }],
   },
