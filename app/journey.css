@@ -358,24 +358,27 @@ html[data-theme=sea], html body[data-theme=sea] {
 /* Brand marks sit on the same line as their labels, never above a link. */
 .via:has(.via-mark) { display: inline-block; white-space: nowrap; }
 .via-unit { display: inline-block; white-space: nowrap; }
+/* Only the empty inline box contributes to the baseline. Paint the cropped
+   wordmarks as backgrounds so their full image sizes cannot stretch a line. */
 .via-mark {
-  display: inline-flex; align-items: center; justify-content: center; overflow: hidden;
+  display: inline-block; background: center / contain no-repeat;
   height: .88em; width: .88em; border-radius: 50%; vertical-align: -.12em;
   margin-inline-start: .25em; pointer-events: none;
 }
-.via-mark img { flex: none; width: 100%; height: auto; max-width: none; }
-/* Reuse the existing wordmark artwork with its icon cropped in the same proportion. */
-.via[href="#rangeme"] .via-mark { width: 1.76em; border-radius: 0 .07em .07em 0; clip-path: polygon(0 50%,18% 0,100% 0,100% 100%,18% 100%); }
-.via[href="#rangeme"] .via-mark img { width: 795%; transform: translateX(-12.62%); }
-.via[href*="twilio.com"] .via-mark img { width: 700%; transform: translateX(13.85%); }
-.via[href="#selected-work"] .via-mark { width: 1.5em; height: .87em; justify-content: flex-start; border-radius: 2px; }
-.via[href="#selected-work"] .via-mark img { width: 208%; max-width: none; }
-.via[href="#anansi"] .via-mark { padding: 2px; background: #ffda24; border-radius: 4px; }
-.via[href="#anansi"] .via-mark img { width: 100%; height: 100%; object-fit: contain; }
-@media (prefers-color-scheme: dark), (forced-colors: active) {
-  .via[href="#selected-work"] .via-mark { background: #fff; }
+.via[href="#rangeme"] .via-mark {
+  width: 1.76em; border-radius: 0 .07em .07em 0; clip-path: polygon(0 50%,18% 0,100% 0,100% 100%,18% 100%);
+  background-size: 795%; background-position: 64.44% center;
 }
-[data-theme=sea] .via[href="#selected-work"] .via-mark { background: #fff; }
+.via[href*="twilio.com"] .via-mark { background-size: 700%; background-position: 33.84% center; }
+.via[href="#selected-work"] .via-mark {
+  width: 1.5em; height: .87em; border-radius: 2px;
+  background-size: 208%; background-position: left center;
+}
+.via[href="#anansi"] .via-mark { padding: 2px; background-origin: content-box; background-color: #ffda24; border-radius: 4px; }
+@media (prefers-color-scheme: dark), (forced-colors: active) {
+  .via[href="#selected-work"] .via-mark { background-color: #fff; }
+}
+[data-theme=sea] .via[href="#selected-work"] .via-mark { background-color: #fff; }
 .about-stop .via:is(:hover,:focus-visible) { text-decoration-color: currentColor; }
 .journey .via:focus-visible { outline-width: 2px; outline-offset: 3px; }
 .about-stop p + p { margin-top: 22px; }
@@ -661,8 +664,7 @@ html[data-theme=sea], html body[data-theme=sea] {
 }
 
 /* University marks are the schools’ own favicon artwork, paired with their names. */
-.via[href*="college.columbia.edu"] .via-mark, .via[href*="students.business.columbia.edu"] .via-mark { border-radius: 2px; background: #fff; }
-.via[href*="college.columbia.edu"] .via-mark img, .via[href*="students.business.columbia.edu"] .via-mark img { width: 100%; height: 100%; object-fit: contain; }
+.via[href*="college.columbia.edu"] .via-mark, .via[href*="students.business.columbia.edu"] .via-mark { border-radius: 2px; background-color: #fff; }
 
 /* Four contact links form a balanced two-by-two group on narrow screens. */
 @media (max-width: 430px) {
