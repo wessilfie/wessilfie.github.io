@@ -1,15 +1,17 @@
 ---
 layout: post
-title:  "Enyo App"
-date:   2025-01-05 12:00:00 -0500
-categories: ai gemini networking qrcode
-external_link: https://enyo-app.vercel.app
+title: "Enyo"
+date: 2025-01-05 12:00:00 -0500
+categories: ai networking qrcode webapps
+external_link: https://enyo.essilfie.com
 ---
 
-Enyo is an app that lets you upload your iPhone wallpaper and your LinkedIn URL, then generates a new wallpaper with a QR code to your profile. If you're heading to a networking event, people can scan your lock screen and connect in seconds.
+At a conference, a good conversation can end with an awkward few minutes of searching for someone’s name or trying to find the right profile.
 
-With the launch of the new Gemini 3.0 models, I decided to put them to the test by building a new application with just prose—no code. I built the first version entirely in Google's AI Studio, then modified the generated code so it could run smoothly on Vercel.
+I built Enyo to make that moment easier. You choose a photo, add a LinkedIn profile or supported link, and create a lock-screen wallpaper with a QR code. When you meet someone, they can scan your phone and connect.
 
-It's incredible how fast AI-powered tools are advancing and enabling more people to prototype and ship ideas faster.
+The first version was an experiment in building with AI tools. I used Claude Code to turn an idea into a working application. Since then, the work has become much more about the details of the experience: fitting different screens, placing the QR code, preserving its readability and making the exported wallpaper easy to use.
 
-Try the Enyo app for free via the link below.
+Enyo processes the photo and link in the browser rather than uploading them to an application backend. It uses AI-assisted development, but it doesn’t need an AI model to make a wallpaper.
+
+I’ve also adapted the same tool for different contexts, including TPT Forward and the ElevenLabs Summit. It’s a small product with a specific job: help a conversation become a connection you can keep.

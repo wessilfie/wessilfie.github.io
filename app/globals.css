@@ -1109,7 +1109,7 @@ a.link-bankrate:hover {
    ============================================= */
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --page-bg: black;
     --brand-text: white;
   }

@@ -1,141 +1,57 @@
-"use client";
-
-import { Suspense, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import ThemeAwareLink from "@/components/ThemeAwareLink";
+import { cases } from "@/components/WorkDirectory";
+import { getProjectBySlug } from "@/lib/projects";
+import { projectTools } from "@/lib/project-tools";
 
-interface Project {
-  slug: string;
-  title: string;
-  imageSlug?: string;
-  externalLink?: string;
-  contentHtml?: string;
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ theme?: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params;
+  const project = cases.find(item => item.slug === slug) ?? await getProjectBySlug(slug);
+  return { title: project ? `${project.title} · Will Essilfie` : "Project not found" };
 }
 
-function ProjectContent({ slug }: { slug: string }) {
-  const searchParams = useSearchParams();
-  const theme = searchParams.get("theme");
-  const [project, setProject] = useState<Project | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function loadProject() {
-      try {
-        const res = await fetch(`/api/projects/${slug}`);
-        if (res.ok) {
-          const data = await res.json();
-          setProject(data);
-        } else {
-          setProject(null);
-        }
-      } catch {
-        setProject(null);
-      }
-      setLoading(false);
-    }
-    loadProject();
-  }, [slug]);
-
-  if (loading) {
-    return (
-      <div id="page-container">
-        <div id="content-wrap">
-          <Navbar breadcrumb="Projects" breadcrumbHref={theme ? `/projects?theme=${theme}` : "/projects"} />
-          <div className="blog-info">
-            <h1 className="blog-title">Loading...</h1>
-          </div>
-          <Footer />
-        </div>
-      </div>
-    );
-  }
-
-  if (!project) {
-    notFound();
-  }
+async function ProjectArticle({ slug, theme }: { slug: string; theme?: string }) {
+  const project = await getProjectBySlug(slug);
+  if (!project) notFound();
+  const tools = projectTools[slug];
+  const html = project.contentHtml ?? "";
+  // A few legacy articles link directly to other markdown projects.
+  const article = theme ? html.replace(/href="(\/projects\/[\w-]+)"/g,
+    `href="$1?theme=${encodeURIComponent(theme)}"`) : html;
 
   return (
-    <div id="page-container">
-      <div id="content-wrap">
-        <Navbar breadcrumb="Projects" breadcrumbHref={theme ? `/projects?theme=${theme}` : "/projects"} />
-
-        <div className="blog-info">
-          <h1 className="blog-title">{project.title}</h1>
-        </div>
-
-        {project.imageSlug && (
-          <div style={{ width: "100%", display: "flex", justifyContent: "center", padding: "0 32px" }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={project.imageSlug}
-              alt={project.title}
-              style={{ maxWidth: "100%", maxHeight: "400px", height: "auto" }}
-            />
-          </div>
-        )}
-
-        {project.contentHtml && (
-          <div
-            className="blog-box"
-            dangerouslySetInnerHTML={{ __html: project.contentHtml }}
-          />
-        )}
-
-        {project.externalLink && (
-          <div style={{ textAlign: "center", padding: "16px 32px" }}>
-            <a
-              href={project.externalLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="button"
-            >
-              Visit Project
-            </a>
-          </div>
-        )}
-
-        <Footer />
-      </div>
-    </div>
+    <article className="story">
+      <h1>{project.title}</h1>
+      {tools && <p className="stack">{tools.label} {tools.items.join(" · ")}</p>}
+      {project.imageSlug && !article.includes(`src="${project.imageSlug}"`) && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={project.imageSlug} alt={project.title} />
+      )}
+      <div dangerouslySetInnerHTML={{ __html: article }} />
+      {project.externalLink && <a href={project.externalLink}>Visit {project.title}</a>}
+    </article>
   );
 }
 
-export default function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
-  const [slug, setSlug] = useState<string | null>(null);
-
-  useEffect(() => {
-    params.then((p) => setSlug(p.slug));
-  }, [params]);
-
-  if (!slug) {
-    return (
-      <div id="page-container">
-        <div id="content-wrap">
-          <Navbar breadcrumb="Projects" breadcrumbHref="/projects" />
-          <div className="blog-info">
-            <h1 className="blog-title">Loading...</h1>
-          </div>
-          <Footer />
-        </div>
-      </div>
-    );
+export default async function ProjectPage({ params, searchParams }: Props) {
+  const { slug } = await params;
+  if (slug === "collaborative-sales" || slug === "search-ranking" || slug === "seller-discounts") {
+    const { theme } = await searchParams;
+    redirect("/" + (theme ? "?theme=" + encodeURIComponent(theme) : "") + (slug === "search-ranking" ? "#selected-work" : "#" + slug));
   }
 
   return (
-    <Suspense fallback={
-      <div id="page-container">
-        <div id="content-wrap">
-          <Navbar breadcrumb="Projects" breadcrumbHref="/projects" />
-          <div className="blog-info">
-            <h1 className="blog-title">Loading...</h1>
-          </div>
-          <Footer />
-        </div>
-      </div>
-    }>
-      <ProjectContent slug={slug} />
-    </Suspense>
+    <>
+      <Navbar />
+      <main className="frame detail">
+        <ThemeAwareLink href="/projects" className="back">All projects</ThemeAwareLink>
+        <ProjectArticle slug={slug} theme={(await searchParams).theme} />
+      </main>
+      <Footer />
+    </>
   );
 }

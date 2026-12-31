@@ -1,0 +1,13 @@
+.detail { max-width: 980px; padding-top: 30px; font-size: 18px; overflow-wrap: anywhere; }
+.detail .back, .detail .next-case { display: block; font-weight: 600; padding: 8px 0; }
+.detail .back { width: fit-content; margin-bottom: 24px; }
+.detail .next-case { margin-top: 48px; border-top: 2px solid; padding-top: 22px; }
+.detail h1 { font-size: clamp(36px, 4.4vw, 60px); line-height: 1.08; letter-spacing: -.04em; font-weight: bold; }
+.premise { font-size: clamp(20px, 2vw, 24px); max-width: 810px; margin: 16px 0 28px; line-height: 1.45; }
+.story { max-width: 740px; line-height: 1.65; font-size: 20px; }
+.story h2 { margin: 38px 0 16px; }
+.story p, .story ul, .story img { margin: 1em 0; }
+.story ul { list-style: disc; padding-left: 1em; }
+.story li { padding-bottom: 6px; }
+.story img { max-height: 400px; object-fit: contain; }
+.story .stack { font-size: 17px; color: var(--muted); border-bottom: 1px solid var(--rule); padding-bottom: 20px; }
