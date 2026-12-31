@@ -117,9 +117,7 @@ function Stop({ id, children, suffix }: {id: string; children: string; suffix?: 
   const link = (
     <a className="via" href={externalStops[id] ?? `#${id}`}>
       <span>{children}</span>
-      {mark && <span className="via-mark" aria-hidden="true">
-        <Image src={mark} alt="" width={32} height={32} unoptimized loading="eager" />
-      </span>}
+      {mark && <span className="via-mark" aria-hidden="true" style={{ backgroundImage: `url(${mark})` }} />}
     </a>
   );
   return suffix ? <span className="via-unit">{link}{suffix}</span> : link;
