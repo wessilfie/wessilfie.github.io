@@ -2,164 +2,47 @@
 
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
-import MTACountdown from "./MTACountdown";
+import { Clock } from "./Navbar";
+import { resolveTheme } from "@/lib/site-theme";
+import ThemeAwareLink from "./ThemeAwareLink";
 
-interface HeaderProps {
-  showBio?: boolean;
-  showCountdown?: boolean;
-}
+const signs = {
+  sydney: ["we", "via Sydney, NSW", "Platform", "1"],
+  sea: ["we-sea", "via Seattle, WA", "Gate", "A7"],
+  nyc: ["we-nyc", "Downtown & Brooklyn", "Atlantic Av–Barclays Ctr", ""],
+};
 
-function HeaderContent({ showBio = true, showCountdown = false }: HeaderProps) {
-  const searchParams = useSearchParams();
-  const currentTheme = searchParams.get("theme") || "";
-  const logoSrc = currentTheme === "sea"
-    ? "/img/transitlogos/we-sea.svg"
-    : currentTheme === "nyc"
-      ? "/img/transitlogos/we-nyc.svg"
-      : "/img/transitlogos/we.svg";
+const atlanticRoutes = ["2", "3", "4", "5", "B", "D", "N", "Q", "R"];
 
-  // Location text based on theme
-  let cityText = "via New York, NY";
-  if (currentTheme === "sea") {
-    cityText = "via Seattle, WA";
-  } else if (currentTheme === "nyc") {
-    cityText = "Downtown & Brooklyn";
-  }
-
-  return (
+export default function Header({ children }: { children?: React.ReactNode }) {
+  const theme = resolveTheme(useSearchParams().get("theme"));
+  const sign = theme === "london" || theme === "ams" ? null
+    : signs[theme === "sea" || theme === "nyc" ? theme : "sydney"];
+  const name = (
     <>
-      {/* Intro Section with Logo */}
-      <div id="intro-section">
-        <div id="img-box">
-          <Image
-            className="noselect"
-            src={logoSrc}
-            alt="essilfie.com logo"
-            width={112}
-            height={112}
-            priority
-          />
-        </div>
-        <div className="flex-container">
-          <div id="name-container">
-            <h1 className="noselect" id="name-header">
-              Will Essilfie
-            </h1>
-          </div>
-          <div id="platform-container">
-            <h2 className="noselect" id="platform-name">
-              Platform
-            </h2>
-          </div>
-          <div>
-            <h2 className="noselect" id="via-city">
-              {cityText}
-            </h2>
-          </div>
-          <div id="number-container">
-            <h2 className="noselect" id="platform-number">
-              1
-            </h2>
-          </div>
-        </div>
-      </div>
-
-      {/* Section Break with hanging countdown */}
-      <div id="section-break-head" className="section-break-container">
-        <div id="section-break"></div>
-        {showCountdown && <MTACountdown />}
-      </div>
-
-      {/* About Me */}
-      {showBio && (
-        <div id="about-me">
-          <p>
-            I&apos;m a Lead Product Manager at{" "}
-            <a
-              className="link-tpt"
-              href="https://www.teacherspayteachers.com"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              TPT
-            </a>{" "}
-            (Core Marketplace) and recent MBA graduate from{" "}
-            <a
-              className="link-columbia"
-              href="https://business.columbia.edu"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Columbia Business School
-            </a>
-            . I care about using technology and AI to create experiences that
-            bring people together in the real world, something I explore through
-            travel, theater, and writing my first play.
-          </p>
-        </div>
-      )}
+      {sign && <Image src={`/img/transitlogos/${sign[0]}.svg`} width={112} height={112} alt="" priority />}
+      {theme === "london" ? <>Will{" "}<span className="london-surname">Essilfie</span></> : <span>Will Essilfie</span>}
     </>
   );
-}
 
-export default function Header({ showBio = true, showCountdown = false }: HeaderProps) {
   return (
-    <Suspense fallback={
-      <>
-        <div id="intro-section">
-          <div id="img-box">
-            <Image
-              className="noselect"
-              src="/img/transitlogos/we.svg"
-              alt="essilfie.com logo"
-              width={112}
-              height={112}
-              priority
-            />
-          </div>
-          <div className="flex-container">
-            <div id="name-container">
-              <h1 className="noselect" id="name-header">
-                Will Essilfie
-              </h1>
-            </div>
-            <div id="platform-container">
-              <h2 className="noselect" id="platform-name">
-                Platform
-              </h2>
-            </div>
-            <div>
-              <h2 className="noselect" id="via-city">
-                via New York, NY
-              </h2>
-            </div>
-            <div id="number-container">
-              <h2 className="noselect" id="platform-number">
-                1
-              </h2>
-            </div>
-          </div>
+    <header className={children ? "journey-bar" : "archive-name"}>
+      <div className="frame station-board">
+        <div className="signature">
+          {children ? <h1><a href="#about" aria-label="Will Essilfie">{name}</a></h1> : <ThemeAwareLink href="/">{name}</ThemeAwareLink>}
+          {sign && <span className="via-place">{sign[1]}</span>}
         </div>
-        <div id="section-break-head">
-          <div id="section-break"></div>
+        {children}
+        <div className="station-time">
+          {sign && (theme === "nyc" ? <div className="gate nyc-station-gate">
+            <span className="gate-label">{sign[2]}</span>
+            <div className="nyc-route-bullets" role="img" aria-label="Subway routes 2, 3, 4, 5, B, D, N, Q and R">
+              {atlanticRoutes.map(route => <span className={`nyc-route route-${route}`} aria-hidden="true" key={route}>{route}</span>)}
+            </div>
+          </div> : <div className="gate"><span className="gate-label">{sign[2]}</span> <strong>{sign[3]}</strong></div>)}
+          <Clock />
         </div>
-        {showBio && (
-          <div id="about-me">
-            <p>
-              I&apos;m a Lead Product Manager at{" "}
-              <a className="link-tpt" href="https://www.teacherspayteachers.com" target="_blank" rel="noopener noreferrer">TPT</a>{" "}
-              (Core Marketplace) and recent MBA graduate from{" "}
-              <a className="link-columbia" href="https://business.columbia.edu" target="_blank" rel="noopener noreferrer">Columbia Business School</a>
-              . I care about using technology and AI to create experiences that
-              bring people together in the real world, something I explore through
-              travel, theater, and writing my first play.
-            </p>
-          </div>
-        )}
-      </>
-    }>
-      <HeaderContent showBio={showBio} showCountdown={showCountdown} />
-    </Suspense>
+      </div>
+    </header>
   );
 }

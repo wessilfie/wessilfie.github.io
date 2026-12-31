@@ -1,9 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import NavigationLinks from "@/components/NavigationLinks";
 
-export default function NotFound() {
+function NotFoundContent() {
   return (
     <div id="page-container">
       <div id="content-wrap">
@@ -20,7 +23,7 @@ export default function NotFound() {
             The page you&apos;re looking for doesn&apos;t exist or has been moved.
           </p>
           <Link href="/" className="button">
-            Go back home →
+            Return home
           </Link>
         </div>
 
@@ -28,5 +31,13 @@ export default function NotFound() {
         <Footer />
       </div>
     </div>
+  );
+}
+
+export default function NotFound() {
+  return (
+    <Suspense fallback={null}>
+      <NotFoundContent />
+    </Suspense>
   );
 }

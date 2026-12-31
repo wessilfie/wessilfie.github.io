@@ -1,3 +1,5 @@
+import EmailReveal from "./EmailReveal";
+
 export default function ContactMe() {
   return (
     <div id="contact-box">
@@ -58,12 +60,7 @@ export default function ContactMe() {
           </a>
         </li>
         <li>
-          <a
-            href="mailto:will.essilfie@mac.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Email"
-          >
+          <EmailReveal label="Email" placement="below">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="24"
@@ -73,7 +70,7 @@ export default function ContactMe() {
             >
               <path d="M24 0l-6 22-8.129-7.239 7.802-8.234-10.458 7.227-7.215-1.754 24-12zm-15 16.668v7.332l3.258-4.431-3.258-2.901z" />
             </svg>
-          </a>
+          </EmailReveal>
         </li>
       </ul>
     </div>

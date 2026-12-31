@@ -1,13 +1,12 @@
 "use client";
 
-import { Suspense } from "react";
-import ThemeAwareLink from "./ThemeAwareLink";
+import EmailReveal from "./EmailReveal";
 import ThemeSwitcher from "./ThemeSwitcher";
+import ThemeAwareLink from "./ThemeAwareLink";
 
-function FooterContent() {
+export default function Footer() {
   return (
-    <div id="footer-wrapper">
-      <ThemeSwitcher />
+    <div id="footer-wrapper" className="frame">
       <footer id="footer">
         <div className="footer-left">
           <span className="footer-name">
@@ -17,7 +16,7 @@ function FooterContent() {
             <span className="footer-lastname">Essilfie</span>
           </span>
         </div>
-        <nav className="footer-right">
+        <nav className="footer-right" aria-label="Footer">
           <ThemeAwareLink href="/">Home</ThemeAwareLink>
           <span className="footer-dot">·</span>
           <ThemeAwareLink href="/projects">Projects</ThemeAwareLink>
@@ -30,49 +29,10 @@ function FooterContent() {
           <span className="footer-dot">·</span>
           <a href="https://instagram.com/wessilfie" target="_blank" rel="noopener noreferrer">Instagram</a>
           <span className="footer-dot">·</span>
-          <a href="mailto:will.essilfie@mac.com">Email</a>
+          <EmailReveal>Email</EmailReveal>
         </nav>
+        <ThemeSwitcher />
       </footer>
     </div>
-  );
-}
-
-export default function Footer() {
-  return (
-    <Suspense fallback={
-      <div id="footer-wrapper">
-        <div id="theme-switcher">
-          <span className="theme-label">Theme:</span>
-          <div className="theme-options" />
-        </div>
-        <footer id="footer">
-          <div className="footer-left">
-            <span className="footer-name">
-              <span className="footer-firstname">Will</span>
-              <br className="mobile-break" />
-              <span className="desktop-space"> </span>
-              <span className="footer-lastname">Essilfie</span>
-            </span>
-          </div>
-          <nav className="footer-right">
-            <a href="/">Home</a>
-            <span className="footer-dot">·</span>
-            <a href="/projects">Projects</a>
-            <span className="footer-dot">·</span>
-            <a href="https://essilfie.substack.com" target="_blank" rel="noopener noreferrer">Writing</a>
-            <span className="footer-dot">·</span>
-            <a href="https://linkedin.com/in/wessilfie" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <span className="footer-dot">·</span>
-            <a href="https://github.com/wessilfie" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <span className="footer-dot">·</span>
-            <a href="https://instagram.com/wessilfie" target="_blank" rel="noopener noreferrer">Instagram</a>
-            <span className="footer-dot">·</span>
-            <a href="mailto:will.essilfie@mac.com">Email</a>
-          </nav>
-        </footer>
-      </div>
-    }>
-      <FooterContent />
-    </Suspense>
   );
 }

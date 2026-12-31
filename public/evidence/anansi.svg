@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="210 320 510 470" role="img" aria-labelledby="title desc">
+  <title id="title">Anansi running away with a script</title>
+  <desc id="desc">A cute black spider runs to the right carrying three blank pages. Four legs attach to each side of its body.</desc>
+
+  <g id="side-a-legs" fill="none" stroke="#1A1A1A" stroke-width="38" stroke-linecap="round" stroke-linejoin="round">
+    <path id="leg-a1" d="M392 520 L316 474 L246 438"/>
+    <path id="leg-a2" d="M448 502 L406 426 L366 370"/>
+    <path id="leg-a3" d="M510 498 L534 414 L576 364"/>
+    <path id="leg-a4" d="M570 512 L614 442 L654 396"/>
+  </g>
+
+  <g id="side-b-legs" fill="none" stroke="#1A1A1A" stroke-width="38" stroke-linecap="round" stroke-linejoin="round">
+    <path id="leg-b1" d="M392 584 L312 626 L248 676"/>
+    <path id="leg-b2" d="M448 602 L404 680 L360 736"/>
+    <path id="leg-b3" d="M510 606 L536 690 L498 750"/>
+    <path id="leg-b4" d="M570 590 L618 654 L660 704"/>
+  </g>
+
+  <ellipse cx="458" cy="552" rx="142" ry="94" fill="#1A1A1A"/>
+  <ellipse cx="628" cy="552" rx="92" ry="78" fill="#1A1A1A"/>
+
+  <g id="manuscript" transform="translate(-24 36)">
+    <path
+      d="M338 382 Q430 402 528 366 Q578 348 626 356 L664 424 Q570 442 500 476 Q410 446 328 406Z"
+      transform="translate(-10 28)"
+      fill="#FFFFFF"
+      stroke="#F2C300"
+      stroke-width="7"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M338 382 Q430 402 528 366 Q578 348 626 356 L664 424 Q570 442 500 476 Q410 446 328 406Z"
+      transform="translate(-5 14)"
+      fill="#FFFFFF"
+      stroke="#F2C300"
+      stroke-width="7"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M338 382 Q430 402 528 366 Q578 348 626 356 L664 424 Q570 442 500 476 Q410 446 328 406Z"
+      fill="#FFFFFF"
+    />
+  </g>
+
+  <circle cx="646" cy="536" r="14" fill="#F2C300"/>
+  <circle cx="680" cy="530" r="14" fill="#F2C300"/>
+  <circle cx="641" cy="536" r="5" fill="#1A1A1A"/>
+  <circle cx="675" cy="530" r="5" fill="#1A1A1A"/>
+</svg>

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import { resolveTheme } from "@/lib/site-theme";
 
 interface TrainArrival {
   id: number;
@@ -24,7 +25,7 @@ const destinations23 = {
 
 function MTACountdownContent() {
   const searchParams = useSearchParams();
-  const theme = searchParams.get("theme");
+  const theme = resolveTheme(searchParams.get("theme"));
   const [arrivals, setArrivals] = useState<TrainArrival[]>([]);
   const [direction] = useState<"downtown" | "uptown">("downtown");
   const nextId = useRef(0);
@@ -63,6 +64,8 @@ function MTACountdownContent() {
     initial.sort((a, b) => a.seconds - b.seconds);
     setArrivals(initial);
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     // Countdown every second
     const countdownInterval = setInterval(() => {
       setArrivals((prev) => {
@@ -94,7 +97,7 @@ function MTACountdownContent() {
 
   if (theme !== "nyc") return null;
 
-  const getLineColor = () => "#EE352E"; // All 1, 2, 3 trains are red
+  const getLineColor = () => "#cc2924"; // All 1, 2, 3 trains are red
 
   const directionLabel = "Downtown & Brooklyn";
 
@@ -102,7 +105,7 @@ function MTACountdownContent() {
   const getDisplayMinutes = (seconds: number) => Math.ceil(seconds / 10);
 
   return (
-    <div className="mta-countdown-wrapper">
+    <div className="mta-countdown-wrapper" aria-hidden="true">
       {/* Hanging wires */}
       <div className="mta-countdown-wires">
         <div className="wire" />
@@ -125,7 +128,7 @@ function MTACountdownContent() {
               <div className="destination">{arrival.destination}</div>
               <div className="time">
                 {arrival.seconds <= 0 ? (
-                  <span className="arriving">NOW</span>
+                  <span className="arriving">Now</span>
                 ) : (
                   <>
                     <span className="minutes">{getDisplayMinutes(arrival.seconds)}</span>

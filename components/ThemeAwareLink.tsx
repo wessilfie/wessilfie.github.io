@@ -19,11 +19,6 @@ export default function ThemeAwareLink({
   const searchParams = useSearchParams();
   const theme = searchParams.get("theme");
 
-  // Add theme param to internal links if theme is set
-  const finalHref = theme && !href.startsWith("http") && !href.startsWith("mailto:")
-    ? `${href}${href.includes("?") ? "&" : "?"}theme=${theme}`
-    : href;
-
   // External links
   if (href.startsWith("http") || href.startsWith("mailto:")) {
     return (
@@ -32,6 +27,10 @@ export default function ThemeAwareLink({
       </a>
     );
   }
+
+  const [path, fragment] = href.split("#");
+  const query = theme && path ? `${path.includes("?") ? "&" : "?"}theme=${encodeURIComponent(theme)}` : "";
+  const finalHref = path + query + (fragment ? "#" + fragment : "");
 
   return (
     <Link href={finalHref} className={className} {...props}>
