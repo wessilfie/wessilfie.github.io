@@ -34,12 +34,20 @@ export default function ThemeSwitcher({ themed = false }: { themed?: boolean } =
   const choices = useRef<Array<HTMLButtonElement | null>>([]);
   const popupId = useId();
   const [open, setOpen] = useState(false);
+  const pointerInside = useRef(false);
+  const keyboardOpen = useRef(false);
 
   useEffect(() => {
     if (!open) return;
-    choices.current[themes.findIndex(t => t.id === current.id)]?.focus({ preventScroll: true });
+    // A keyboard-opened menu should focus its current choice. Touch browsers
+    // (notably iOS WebKit) need not focus buttons at all; forcing focus here
+    // causes a blur before the next tap's click is dispatched.
+    if (keyboardOpen.current) {
+      choices.current[themes.findIndex(t => t.id === current.id)]?.focus({ preventScroll: true });
+    }
     const closeOutside = (event: PointerEvent) => {
-      if (!picker.current?.contains(event.target as Node)) setOpen(false);
+      pointerInside.current = Boolean(picker.current?.contains(event.target as Node));
+      if (!pointerInside.current) setOpen(false);
     };
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
@@ -98,10 +106,15 @@ export default function ThemeSwitcher({ themed = false }: { themed?: boolean } =
   if (themed) {
     return (
       <div className="theme-picker" ref={picker}
+        onPointerDownCapture={() => { pointerInside.current = true; }}
         onBlur={event => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+          // Safari can report the surrounding page as relatedTarget when a
+          // user taps a button inside the menu. Let that click finish; the
+          // document pointerdown listener already handles outside taps.
+          if (!pointerInside.current && !event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
         }}
         onKeyDown={event => {
+          pointerInside.current = false;
           if (event.key === "Escape" && open) {
             event.preventDefault();
             setOpen(false);
@@ -117,7 +130,11 @@ export default function ThemeSwitcher({ themed = false }: { themed?: boolean } =
         <span className="theme-picker-label">Theme</span>
         <button type="button" className="theme-picker-trigger" ref={trigger}
           aria-label={`Theme: ${current.label}`} aria-expanded={open} aria-controls={popupId}
-          onPointerEnter={prepareFonts} onFocus={prepareFonts} onClick={() => setOpen(!open)}>
+          onPointerEnter={prepareFonts} onFocus={prepareFonts} onClick={event => {
+            keyboardOpen.current = event.detail === 0;
+            if (keyboardOpen.current) pointerInside.current = false;
+            setOpen(value => !value);
+          }}>
           <span>{current.label}</span>
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="m4 6 4 4 4-4" /></svg>
         </button>
