@@ -3,6 +3,7 @@ import "./globals.css";
 import "./portfolio.css";
 import "./projects/[slug]/cases.css";
 import "./journey.css";
+import "./passport.css";
 import ThemeWrapper from "@/components/ThemeWrapper";
 
 export const metadata: Metadata = {
@@ -51,7 +52,7 @@ export default function RootLayout({
       <head>
         {/* Apply the requested transit theme before the first paint, rather than
             briefly showing another theme while the client hydrates. */}
-        <script dangerouslySetInnerHTML={{ __html: '(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="sydney"||t===""){document.documentElement.removeAttribute("data-theme")}else{document.documentElement.setAttribute("data-theme",["nyc","london","ams","sea"].includes(t)?t:"nyc")}})();' }} />
+        <script dangerouslySetInnerHTML={{ __html: '(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="sydney"||t===""){document.documentElement.removeAttribute("data-theme")}else{document.documentElement.setAttribute("data-theme",["nyc","london","ams","sea","passport"].includes(t)?t:"nyc")}})();' }} />
       </head>
       <body>
         <ThemeWrapper>{children}</ThemeWrapper>

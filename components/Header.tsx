@@ -16,7 +16,7 @@ const atlanticRoutes = ["2", "3", "4", "5", "B", "D", "N", "Q", "R"];
 
 export default function Header({ children }: { children?: React.ReactNode }) {
   const theme = resolveTheme(useSearchParams().get("theme"));
-  const sign = theme === "london" || theme === "ams" ? null
+  const sign = theme === "london" || theme === "ams" || theme === "passport" ? null
     : signs[theme === "sea" || theme === "nyc" ? theme : "sydney"];
   const name = (
     <>
@@ -31,6 +31,7 @@ export default function Header({ children }: { children?: React.ReactNode }) {
         <div className="signature">
           {children ? <h1><a href="#about" aria-label="Will Essilfie">{name}</a></h1> : <ThemeAwareLink href="/">{name}</ThemeAwareLink>}
           {sign && <span className="via-place">{sign[1]}</span>}
+          {theme === "passport" && <span className="passport-edition">Passport edition</span>}
         </div>
         {children}
         <div className="station-time">

@@ -225,6 +225,7 @@ function ProductWork() {
 }
 
 function ThemeExplanation() {
+  const passport = useSearchParams().get("theme") === "passport";
   const wrapper = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const pinned = useRef(false);
@@ -250,16 +251,25 @@ function ThemeExplanation() {
     <button className="theme-explanation-trigger" ref={trigger} aria-expanded={open} aria-controls={id} type="button"
       onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setOpen(true); }}
       onClick={() => { if (pinned.current) close(); else { pinned.current = true; setOpen(true); } }}>
-      Why are there transit themes?
+      {passport ? "About the passport theme" : "Why are there transit themes?"}
     </button>
-    <div className="theme-explanation-popover" id={id} hidden={!open}><p>I love to travel, and I wanted this site to celebrate the design languages of some of my favorite transit systems around the world. Each theme shows that city’s local time. I plan to add more as I travel and discover new design systems.</p></div>
+    <div className="theme-explanation-popover" id={id} hidden={!open}><p>{passport ? "The airplane is made from passport-stamp artwork I first designed for my 30th birthday. This theme gives that design its own home here." : "I love to travel, and I wanted this site to celebrate the design languages of some of my favorite transit systems around the world. Each theme shows that city’s local time. I plan to add more as I travel and discover new design systems."}</p></div>
   </div>;
 }
 
 export default function HomeDesignRouter() {
+  const passport = useSearchParams().get("theme") === "passport";
   return (
     <div className="journey" id="about" tabIndex={-1}>
       <Header><SectionNav /></Header>
+      {passport && (
+        <div className="passport-flight">
+          <div className="frame passport-flight-inner">
+            <span className="passport-flight-label">A world of<br /> work &amp; ideas</span>
+            <Image src="/themes/passport/aircraft.webp" width={3240} height={660} alt="Airplane assembled from passport stamps around the world" sizes="(max-width: 940px) 92vw, 980px" priority />
+          </div>
+        </div>
+      )}
       <div className="frame journey-body">
         <About />
         <main className="journal">

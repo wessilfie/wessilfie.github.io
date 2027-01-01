@@ -1,0 +1,133 @@
+/* Original Will@30 stamp-flight artwork and custom Akwaaba Air face.
+   This theme is scoped to the existing portfolio, not the birthday experience. */
+@font-face {
+  font-family: "Akwaaba Air";
+  src: url("/themes/passport/akwaaba-air-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+html[data-theme="passport"], html body[data-theme="passport"] {
+  --passport-ink: #173e6b;
+  --passport-sky: #c9e1f6;
+  --page-bg: #fff;
+  --paper-tone: #fff;
+  --brand-text: #173e6b;
+  --link: #175390;
+  --font-heading: system-ui, -apple-system, sans-serif;
+  --font-body: system-ui, -apple-system, sans-serif;
+  --brand-accent-primary: #b51a39;
+  --signal: #b51a39;
+  --bar: #c9e1f6;
+  --bar-text: #173e6b;
+  color-scheme: light;
+}
+
+[data-theme="passport"] :is(.journey-bar, .archive-name) {
+  background: var(--passport-sky);
+  color: var(--passport-ink);
+}
+[data-theme="passport"] .station-board {
+  border-bottom: 1px solid #173e6b50;
+  padding-block: 15px;
+  gap: 14px;
+}
+[data-theme="passport"] .station-board .signature a {
+  font: 400 clamp(30px, 3vw, 42px)/1.06 "Akwaaba Air", system-ui, sans-serif;
+  letter-spacing: 0;
+  min-height: 38px;
+}
+[data-theme="passport"] .passport-edition {
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+[data-theme="passport"] .station-map {
+  gap: clamp(7px,1.75vw,26px);
+  font-weight: 600;
+  font-size: clamp(14px,1.25vw,18px);
+}
+[data-theme="passport"] .frame .station-stop > a:is(:hover,[aria-current]) {
+  text-decoration: underline;
+  text-decoration-color: #a91534;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+[data-theme="passport"] .station-time .clock span { display: block; font-size: 12px; font-weight: 600; }
+[data-theme="passport"] .passport-flight {
+  background: var(--passport-sky);
+  color: var(--passport-ink);
+}
+[data-theme="passport"] .passport-flight-inner {
+  display: grid;
+  grid-template-columns: clamp(228px, 21%, 264px) minmax(0,1fr);
+  align-items: center;
+  gap: 28px;
+  padding-block: 20px 26px;
+}
+[data-theme="passport"] .passport-flight-label {
+  font: 400 clamp(24px,2.55vw,36px)/1.05 "Akwaaba Air", system-ui, sans-serif;
+}
+[data-theme="passport"] .passport-flight img {
+  width: 100%;
+  height: auto;
+  max-width: 980px;
+  justify-self: end;
+}
+[data-theme="passport"] .journal :is(h2,.lead-title), [data-theme="passport"] #work-heading {
+  font-family: "Akwaaba Air", system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.14;
+}
+[data-theme="passport"] .journal section > h2::after {
+  content: "";
+  display: block;
+  width: 27px;
+  border-bottom: 2px solid var(--signal);
+  margin-top: .24em;
+}
+[data-theme="passport"] .journal section + section { border-top: 1px solid var(--rule); }
+[data-theme="passport"] .journey .about-stop .via { text-decoration-color: #527ba0; }
+[data-theme="passport"] .theme-picker-trigger {
+  background: var(--passport-ink);
+  color: #fff;
+  border-color: var(--passport-ink);
+  border-radius: 4px;
+}
+@media (max-width: 940px) {
+  [data-theme="passport"] .station-board {
+    padding-block: 9px 1px;
+    gap: 2px 8px;
+  }
+  [data-theme="passport"] .station-board .signature a {
+    font-size: clamp(25px, 7vw, 36px);
+    min-height: 31px;
+  }
+  [data-theme="passport"] .station-map { gap: 0; font-size: clamp(13px, 3.7vw, 17px); }
+  [data-theme="passport"] .passport-flight-inner {
+    grid-template-columns: minmax(0,1fr);
+    gap: 10px;
+    padding-block: 14px 20px;
+  }
+  [data-theme="passport"] .passport-flight-label { font-size: 22px; }
+  [data-theme="passport"] .passport-flight-label br { display: none; }
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme="passport"], html body[data-theme="passport"] {
+    --page-bg: #132539;
+    --paper-tone: #132539;
+    --brand-text: #eaf2fa;
+    --link: #9fcdf6;
+    --signal: #e47b90;
+    color-scheme: dark;
+  }
+  [data-theme="passport"] .journey .about-stop .via { text-decoration-color: #95b3d1; }
+  [data-theme="passport"] .theme-picker-trigger { background: #c9e1f6; color: #173e6b; }
+}
+@media (forced-colors: active) {
+  [data-theme="passport"] .passport-flight { background: #c9e1f6; color: #173e6b; forced-color-adjust: none; }
+  [data-theme="passport"] .station-board { border-color: CanvasText; }
+}

@@ -10,7 +10,7 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
   useLayoutEffect(() => {
     const theme = resolveTheme(searchParams.get("theme"));
 
-    if (theme === "sea" || theme === "nyc" || theme === "london" || theme === "ams") {
+    if (theme !== "sydney") {
       document.documentElement.setAttribute("data-theme", theme);
       document.body.setAttribute("data-theme", theme);
     } else {
