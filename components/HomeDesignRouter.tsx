@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import WayfindingIcon, { AirportIcon } from "./WayfindingIcons";
 import Header from "./Header";
+import { PassportFlight } from "./PassportDestination";
 import SchipholNote from "./SchipholNote";
 import ThemeSwitcher from "./ThemeSwitcher";
 import ThemeAwareLink from "./ThemeAwareLink";
@@ -262,14 +263,7 @@ export default function HomeDesignRouter() {
   return (
     <div className="journey" id="about" tabIndex={-1}>
       <Header><SectionNav /></Header>
-      {passport && (
-        <div className="passport-flight">
-          <div className="frame passport-flight-inner">
-            <span className="passport-flight-label">A world of<br /> work &amp; ideas</span>
-            <Image src="/themes/passport/aircraft.webp" width={3240} height={660} alt="Airplane assembled from passport stamps around the world" sizes="(max-width: 940px) 92vw, 980px" priority />
-          </div>
-        </div>
-      )}
+      {passport && <PassportFlight />}
       <div className="frame journey-body">
         <About />
         <main className="journal">

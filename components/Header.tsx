@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Clock } from "./Navbar";
+import { PassportClock } from "./PassportDestination";
 import { resolveTheme } from "@/lib/site-theme";
 import ThemeAwareLink from "./ThemeAwareLink";
 
@@ -31,7 +32,6 @@ export default function Header({ children }: { children?: React.ReactNode }) {
         <div className="signature">
           {children ? <h1><a href="#about" aria-label="Will Essilfie">{name}</a></h1> : <ThemeAwareLink href="/">{name}</ThemeAwareLink>}
           {sign && <span className="via-place">{sign[1]}</span>}
-          {theme === "passport" && <span className="passport-edition">Passport edition</span>}
         </div>
         {children}
         <div className="station-time">
@@ -41,7 +41,7 @@ export default function Header({ children }: { children?: React.ReactNode }) {
               {atlanticRoutes.map(route => <span className={`nyc-route route-${route}`} aria-hidden="true" key={route}>{route}</span>)}
             </div>
           </div> : <div className="gate"><span className="gate-label">{sign[2]}</span> <strong>{sign[3]}</strong></div>)}
-          <Clock />
+          {theme === "passport" ? <PassportClock /> : <Clock />}
         </div>
       </div>
     </header>
