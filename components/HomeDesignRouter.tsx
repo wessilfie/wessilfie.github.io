@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import WayfindingIcon, { AirportIcon } from "./WayfindingIcons";
 import Header from "./Header";
+import { PassportFlight } from "./PassportDestination";
 import SchipholNote from "./SchipholNote";
 import ThemeSwitcher from "./ThemeSwitcher";
 import ThemeAwareLink from "./ThemeAwareLink";
@@ -114,13 +115,14 @@ const marks: Record<string, string> = {
 
 function Stop({ id, children, suffix }: {id: string; children: string; suffix?: string}) {
   const mark = marks[id];
+  const wraps = id === "cbs";
   const link = (
-    <a className="via" href={externalStops[id] ?? `#${id}`}>
-      <span>{children}</span>
+    <a className={wraps ? "via via-wrap" : "via"} href={externalStops[id] ?? `#${id}`}>
+      <span>{children}</span>{wraps && "\u2060"}
       {mark && <span className="via-mark" aria-hidden="true" style={{ backgroundImage: `url(${mark})` }} />}
     </a>
   );
-  return suffix ? <span className="via-unit">{link}{suffix}</span> : link;
+  return suffix ? <span className={wraps ? "via-unit via-unit-wrap" : "via-unit"}>{link}{wraps ? "\u2060" + suffix : suffix}</span> : link;
 }
 
 function ContactLinks({ footer = false }: { footer?: boolean }) {
@@ -134,16 +136,67 @@ function ContactLinks({ footer = false }: { footer?: boolean }) {
   );
 }
 
-function About() {
+function About({ passportScroll = false }: { passportScroll?: boolean } = {}) {
   return (
-    <aside className="about-stop" aria-label="About Will" tabIndex={0}>
+    <aside className="about-stop" aria-label="About Will" tabIndex={0}
+      id={passportScroll ? "passport-biography" : undefined}
+      aria-describedby={passportScroll ? "passport-bio-instructions" : undefined}>
       <p>I’m a product leader with 9+ years of experience in tech, working across consumer products, social media, marketplaces, and AI-powered search and discovery. I love building products that people love, not tolerate.</p>
-      <p>I studied computer science and business management at <Stop id="columbia">Columbia</Stop> and earned my MBA from <Stop id="cbs" suffix=".">Columbia Business School</Stop> I also wrote developer tutorials for <Stop id="twilio" suffix=".">Twilio</Stop></p>
+      <p>I studied computer science and business management at <Stop id="columbia">Columbia</Stop> and later returned for my MBA at <Stop id="cbs" suffix=".">Columbia Business School</Stop> I’ve also written developer tutorials for <Stop id="twilio" suffix=".">Twilio</Stop></p>
       <p>At <Stop id="facebook" suffix=",">Meta (Facebook)</Stop> I worked as a product data scientist, using data and experiments to explore ways to reduce unwanted contact for women in emerging markets. At <Stop id="rangeme" suffix=",">RangeMe</Stop> I led early monetization and subscription product launches and built tools for small consumer packaged goods brands.</p>
       <p>Today, I lead product for <Stop id="selected-work">TPT’s</Stop> core marketplace, growth, and SEO. Outside of work, I’m writing <Stop id="ghana">my first play</Stop> and hope to produce Broadway shows in the future. Along the way, I’ve started building <Stop id="anansi" suffix=",">Anansi</Stop> a tool for playwrights, and other products that bring people together.</p>
-      <p>I also <a className="via" href="https://recipes.essilfie.com/">chronicle my cooking and baking adventures</a>, a tradition that started during COVID when friends and I shared recipes from our families and cultures over Zoom. I’ve kept experimenting and sharing what I’ve learned ever since.</p>
+      <p>I also <a className="via" href="https://app.notion.com/p/essilfie/166f6e9bf5ea80159ed9e5e567efd4b2?v=166f6e9bf5ea81aeaa73000c5f95d793">chronicle my cooking and baking adventures</a>, a tradition that started during COVID when friends and I shared recipes from our families and cultures over Zoom. I’ve kept experimenting and sharing what I’ve learned ever since.</p>
       <ContactLinks />
     </aside>
+  );
+}
+
+function PassportSidebar() {
+  const sidebar = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  const [atEnd, setAtEnd] = useState(false);
+
+  useEffect(() => {
+    const panel = sidebar.current;
+    const bio = panel?.querySelector<HTMLElement>(".about-stop");
+    if (!panel || !bio) return;
+    const desktop = window.matchMedia("(min-width: 941px) and (min-height: 541px)");
+    const update = () => {
+      const scrollable = desktop.matches && bio.scrollHeight > bio.clientHeight + 3;
+      setOverflow(scrollable);
+      setAtEnd(scrollable && bio.scrollTop + bio.clientHeight >= bio.scrollHeight - 3);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(bio);
+    observer.observe(panel);
+    bio.addEventListener("scroll", update, { passive: true });
+    desktop.addEventListener("change", update);
+    update();
+    return () => {
+      observer.disconnect();
+      bio.removeEventListener("scroll", update);
+      desktop.removeEventListener("change", update);
+    };
+  }, []);
+
+  function continueBiography() {
+    const bio = sidebar.current?.querySelector<HTMLElement>(".about-stop");
+    if (!bio) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bio.scrollTo({ top: atEnd ? 0 : bio.scrollTop + Math.max(80, bio.clientHeight * .8), behavior: reduced ? "auto" : "smooth" });
+  }
+
+  return (
+    <div className="passport-sidebar" ref={sidebar} data-bio-more={overflow && !atEnd ? "true" : undefined}>
+      <div className="passport-dock" aria-hidden="true" />
+      <About passportScroll={overflow} />
+      {overflow && <>
+        <span className="sr-only" id="passport-bio-instructions">Scroll inside the biography, use the arrow or page keys when focused, or use the continue reading button to read the remaining text.</span>
+        <button type="button" className="passport-bio-scroll" aria-controls="passport-biography" onClick={continueBiography}>
+          {atEnd ? "Back to start of bio" : "Continue reading"}
+        </button>
+      </>}
+    </div>
   );
 }
 
@@ -225,6 +278,7 @@ function ProductWork() {
 }
 
 function ThemeExplanation() {
+  const passport = useSearchParams().get("theme") === "passport";
   const wrapper = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const pinned = useRef(false);
@@ -250,18 +304,20 @@ function ThemeExplanation() {
     <button className="theme-explanation-trigger" ref={trigger} aria-expanded={open} aria-controls={id} type="button"
       onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setOpen(true); }}
       onClick={() => { if (pinned.current) close(); else { pinned.current = true; setOpen(true); } }}>
-      Why are there transit themes?
+      {passport ? "About the passport theme" : "Why are there transit themes?"}
     </button>
-    <div className="theme-explanation-popover" id={id} hidden={!open}><p>I love to travel, and I wanted this site to celebrate the design languages of some of my favorite transit systems around the world. Each theme shows that city’s local time. I plan to add more as I travel and discover new design systems.</p></div>
+    <div className="theme-explanation-popover" id={id} hidden={!open}><p>{passport ? "The airplane is made from passport-stamp artwork I first designed for my 30th birthday. This theme gives that design its own home here." : "I love to travel, and I wanted this site to celebrate the design languages of some of my favorite transit systems around the world. Each theme shows that city’s local time. I plan to add more as I travel and discover new design systems."}</p></div>
   </div>;
 }
 
 export default function HomeDesignRouter() {
+  const passport = useSearchParams().get("theme") === "passport";
   return (
     <div className="journey" id="about" tabIndex={-1}>
       <Header><SectionNav /></Header>
+      {passport && <PassportFlight />}
       <div className="frame journey-body">
-        <About />
+        {passport ? <PassportSidebar /> : <About />}
         <main className="journal">
           <ProductWork />
           <section id="ai-projects" tabIndex={-1}>

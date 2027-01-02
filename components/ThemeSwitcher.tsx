@@ -12,6 +12,7 @@ const themes = [
   { id: "sea", label: "Sea-Tac Airport", color: "#cf0028" },
   londonTheme,
   { id: "ams", label: "Schiphol", color: "#ffda00" },
+  { id: "passport", label: "Passport Stamps", color: "#173e6b" },
 ];
 
 // Warm the local sign fonts only when someone approaches the selector.

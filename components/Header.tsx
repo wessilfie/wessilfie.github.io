@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Clock } from "./Navbar";
+import { PassportClock } from "./PassportDestination";
 import { resolveTheme } from "@/lib/site-theme";
 import ThemeAwareLink from "./ThemeAwareLink";
 
@@ -16,7 +17,7 @@ const atlanticRoutes = ["2", "3", "4", "5", "B", "D", "N", "Q", "R"];
 
 export default function Header({ children }: { children?: React.ReactNode }) {
   const theme = resolveTheme(useSearchParams().get("theme"));
-  const sign = theme === "london" || theme === "ams" ? null
+  const sign = theme === "london" || theme === "ams" || theme === "passport" ? null
     : signs[theme === "sea" || theme === "nyc" ? theme : "sydney"];
   const name = (
     <>
@@ -40,7 +41,7 @@ export default function Header({ children }: { children?: React.ReactNode }) {
               {atlanticRoutes.map(route => <span className={`nyc-route route-${route}`} aria-hidden="true" key={route}>{route}</span>)}
             </div>
           </div> : <div className="gate"><span className="gate-label">{sign[2]}</span> <strong>{sign[3]}</strong></div>)}
-          <Clock />
+          {theme === "passport" ? <PassportClock /> : <Clock />}
         </div>
       </div>
     </header>

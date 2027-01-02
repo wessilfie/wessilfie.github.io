@@ -18,7 +18,7 @@ async function checkBio() {
 
   for (const mark of marks) {
     const link = mark.parentElement;
-    const text = link.firstElementChild.getBoundingClientRect();
+    const text = [...link.firstElementChild.getClientRects()].at(-1);
     const icon = mark.getBoundingClientRect();
     const style = getComputedStyle(link);
     const em = parseFloat(style.fontSize);
@@ -31,7 +31,7 @@ async function checkBio() {
         Math.abs(icon.y + icon.height / 2 - text.y - text.height / 2) > .2 * em)
       fail('detached icon');
     const unit = link.closest('.via-unit') || link;
-    if (unit.getBoundingClientRect().height > line + 1) fail('tall link');
+    if (!link.classList.contains('via-wrap') && unit.getBoundingClientRect().height > line + 1) fail('tall link');
     // A clipped image can look correct even when it has a huge layout box.
     for (const child of mark.children) {
       const box = child.getBoundingClientRect();
@@ -78,7 +78,7 @@ async function checkBio() {
     try {
       for (const [profile, widths] of [[mobile, [320, 360, 375, 390, 430]], [devices['iPad Mini'], [768]], [{}, [1024, 1440]]]) {
         const page = await browser.newPage(profile);
-        for (const theme of ['nyc', 'london', 'ams', 'sea', 'sydney']) {
+        for (const theme of ['nyc', 'london', 'ams', 'sea', 'sydney', 'passport']) {
           const url = new URL(base);
           if (theme !== 'nyc') url.searchParams.set('theme', theme);
           await page.goto(url.href, {waitUntil: 'domcontentloaded'});

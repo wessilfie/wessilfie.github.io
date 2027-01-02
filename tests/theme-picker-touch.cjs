@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const url = process.argv[2] || 'http://127.0.0.1:3579';
 const themes = [
   ['London Underground', 'london'], ['Schiphol', 'ams'],
-  ['Sea-Tac Airport', 'sea'], ['Sydney Metro', 'sydney'], ['NYC Subway', 'nyc'],
+  ['Sea-Tac Airport', 'sea'], ['Sydney Metro', 'sydney'], ['Passport Stamps', 'passport'], ['NYC Subway', 'nyc'],
 ];
 async function expectTheme(page, label, id) {
   await page.waitForFunction(({label, id}) => {
