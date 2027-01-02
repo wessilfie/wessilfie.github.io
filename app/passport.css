@@ -318,3 +318,35 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   }
   [data-theme="passport"] .passport-bio-scroll { display: none; }
 }
+
+/* A phone's shallow aircraft hero needs a slightly stronger sky tint to keep
+   the existing sky-to-paper transition perceptible at small sizes. */
+@media (max-width: 940px) {
+  html[data-theme="passport"], html body[data-theme="passport"] {
+    --passport-sky: #c9dfea;
+  }
+  [data-theme="passport"] .passport-flight {
+    background: linear-gradient(180deg, var(--passport-sky), #e4edf0 62%, var(--paper-tone));
+  }
+}
+@media (max-width: 940px) and (prefers-color-scheme: dark) {
+  /* Preserve the light artwork field for the original dark stamp ink. */
+  [data-theme="passport"] .passport-flight {
+    background: linear-gradient(180deg, var(--passport-sky), #cadde7 56%, #7e98ac 100%);
+    border-bottom: 0;
+    position: relative;
+  }
+  [data-theme="passport"] .passport-flight::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: 28px;
+    background: linear-gradient(180deg, #7e98ac, var(--paper-tone));
+    pointer-events: none;
+  }
+}
+@media (max-width: 940px) and (forced-colors: active) {
+  [data-theme="passport"] .passport-flight { background: #c9e1f6; }
+  [data-theme="passport"] .passport-flight::after { display: none; }
+}
