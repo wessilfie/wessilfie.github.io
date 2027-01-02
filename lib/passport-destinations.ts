@@ -98,12 +98,21 @@ export function passportStampAt(x: number, y: number, pixelWidth: number): Passp
   if (x < 0 || x > 1080 || y < 0 || y > 220) return;
   const centerDistance = (d: PassportDestination) => Math.hypot(x - d.center[0], y - d.center[1]);
   const closest = (candidates: PassportDestination[]) => candidates.sort((a,b) => centerDistance(a) - centerDistance(b))[0];
-  const label = closest(passportDestinations.filter(d => insidePolygon(x,y,d.lettering)));
+  // The extracted outlines/lettering lie within their recorded bounds.
+  // Reject distant stamps before walking polygons on each pointer movement.
+  const inBounds = (d: PassportDestination, pad = 0) => {
+    const [left, top, width, height] = d.bounds;
+    return x >= left - pad && x <= left + width + pad
+      && y >= top - pad && y <= top + height + pad;
+  };
+  const candidates = passportDestinations.filter(d => inBounds(d));
+  const label = closest(candidates.filter(d => insidePolygon(x,y,d.lettering)));
   if (label) return label;
-  const shape = closest(passportDestinations.filter(d => insidePolygon(x,y,d.shape)));
+  const shape = closest(candidates.filter(d => insidePolygon(x,y,d.shape)));
   if (shape) return shape;
   const tolerance = Math.min(16, 4 * 1080 / Math.max(1, pixelWidth));
-  const neighbors = passportDestinations.map(d => ({ d, distance: distanceToPolygon(x,y,d.shape) }))
+  const neighbors = passportDestinations.filter(d => inBounds(d, tolerance))
+    .map(d => ({ d, distance: distanceToPolygon(x,y,d.shape) }))
     .filter(item => item.distance <= tolerance)
     .sort((a,b) => a.distance - b.distance || centerDistance(a.d) - centerDistance(b.d));
   return neighbors[0]?.d;

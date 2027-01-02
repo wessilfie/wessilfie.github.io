@@ -1,7 +1,7 @@
 /* Original Will@30 stamp-flight artwork and custom Akwaaba Air face.
    This theme is scoped to the existing portfolio, not the birthday experience. */
 @font-face {
-  font-family: "Akwaaba Air";
+  font-family: "Akwaaba Air Passport";
   src: url("/themes/passport/akwaaba-air-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
@@ -34,7 +34,7 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   gap: 14px;
 }
 [data-theme="passport"] .station-board .signature a {
-  font: 400 clamp(30px, 3vw, 42px)/1.06 "Akwaaba Air", system-ui, sans-serif;
+  font: 400 clamp(30px, 3vw, 42px)/1.06 "Akwaaba Air Passport", system-ui, sans-serif;
   letter-spacing: 0;
   min-height: 38px;
 }
@@ -191,8 +191,6 @@ html[data-theme="passport"], html body[data-theme="passport"] {
 [data-theme="passport"] .passport-hotspot:focus-visible {
   border-color: #173e6b90;
   background: #ffffff26;
-}
-[data-theme="passport"] .passport-hotspot:focus-visible {
   outline: 2px solid var(--passport-ink);
   outline-offset: 2px;
   z-index: 2;
@@ -239,7 +237,7 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   100% { color: var(--passport-ink); transform: translateY(0); }
 }
 [data-theme="passport"] .journal :is(h2,.lead-title), [data-theme="passport"] #work-heading {
-  font-family: "Akwaaba Air", system-ui, sans-serif;
+  font-family: "Akwaaba Air Passport", system-ui, sans-serif;
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.14;
@@ -294,6 +292,8 @@ html[data-theme="passport"], html body[data-theme="passport"] {
 @media (forced-colors: active) {
   [data-theme="passport"] .passport-flight { background: #c9e1f6; color: #173e6b; forced-color-adjust: none; }
   [data-theme="passport"] .station-board { border-color: CanvasText; }
+  [data-theme="passport"] .passport-clock { color: CanvasText; }
+  [data-theme="passport"] .frame .station-stop > a:is(:hover,:focus-visible,[aria-current]) { color: LinkText; text-decoration: underline; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -301,11 +301,6 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   [data-theme="passport"] .frame .station-stop > a::before, [data-theme="passport"] .passport-hotspot { transition: none; }
   [data-theme="passport"] .passport-hotspot-press { opacity: 0; }
 }
-@media (forced-colors: active) {
-  [data-theme="passport"] .passport-clock { color: CanvasText; }
-  [data-theme="passport"] .frame .station-stop > a:is(:hover,:focus-visible,[aria-current]) { color: LinkText; text-decoration: underline; }
-}
-
 @media (max-width: 370px) {
   [data-theme="passport"] .frame .station-stop > a::before { inset-inline: 0; transform: rotate(var(--stamp-angle)) scale(1.02); }
   [data-theme="passport"] .frame .station-stop > a:is(:hover,:focus-visible,[aria-current])::before { transform: rotate(var(--stamp-angle)) scale(1); }

@@ -109,6 +109,12 @@ for(const engine of [chromium,webkit]){
  assert(await nav.evaluate(el=>Number(getComputedStyle(el,'::before').opacity)>.7));count++;
  const contact=page.locator('.about-stop .email-reveal-trigger');await contact.click();assert.equal(await contact.getAttribute('aria-expanded'),'true');count++;
  const carousel=page.locator('.project-carousel').first();const slide=carousel.locator('.carousel-stage');const before=await slide.getAttribute('aria-label');await carousel.getByRole('button',{name:'Next screenshot'}).click();assert.notEqual(await slide.getAttribute('aria-label'),before);count++;
+ // A reload restores the selected destination and its single keyboard entry point.
+ await page.reload();
+ await page.waitForFunction(()=>document.querySelector('.passport-clock-city')?.textContent==='Accra');
+ const restored=page.locator('.passport-hotspot[aria-pressed="true"]');
+ assert.equal(await restored.getAttribute('tabindex'),'0');
+ count++;
  await page.close();
  const reduced=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
  await reduced.goto(BASE+'/?theme=passport');await scroll(reduced,150);const motion=await reduced.locator('.passport-aircraft').getAttribute('data-flight-position');assert(motion===null||motion==='docked');await scroll(reduced,700);assert.equal(await reduced.locator('.passport-aircraft').getAttribute('data-flight-position'),'docked');await scroll(reduced,0);assert.equal(await reduced.locator('.passport-aircraft').getAttribute('data-flight-position'),null);count++;

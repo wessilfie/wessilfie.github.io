@@ -67,6 +67,9 @@ export function PassportFlight() {
   const buttons = useRef<Array<HTMLButtonElement | null>>([]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<string>(destination.id);
+  // A restored selection should also be the keyboard entry point, without
+  // moving focus or interrupting arrow-key exploration among stamps.
+  useEffect(() => { setFocusId(destination.id); }, [destination.id]);
 
   // One real aircraft and one set of buttons, moving from a fixed-size hero
   // slot into the reserved area in the desktop biography column. The slot
@@ -84,8 +87,21 @@ export function PassportFlight() {
     const desktop = window.matchMedia("(min-width: 941px) and (min-height: 541px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    const clearFlight = () => {
+      if (!plane.hasAttribute("data-flight-position")) return;
+      plane.removeAttribute("data-flight-position");
+      plane.style.removeProperty("--flight-left");
+      plane.style.removeProperty("--flight-top");
+      plane.style.removeProperty("--flight-width");
+    };
     const update = () => {
       frame = 0;
+      // Static mobile and very short windows never need scroll geometry reads.
+      if (!desktop.matches) {
+        sidebar.style.removeProperty("--passport-sidebar-limit");
+        clearFlight();
+        return;
+      }
       const source = hero.getBoundingClientRect();
       const headerBottom = header.getBoundingClientRect().bottom;
       const stickyTop = headerBottom + 28;
@@ -93,14 +109,10 @@ export function PassportFlight() {
       // A fixed viewport-height panel cannot reach its parent's end while
       // staying pinned: CSS pushes the entire panel above the masthead.
       // Reduce its available height as the main boundary approaches instead.
-      if (desktop.matches) {
-        const available = Math.max(0, Math.min(window.innerHeight - stickyTop - 20, mainRect.bottom - stickyTop - 8));
-        const limit = `${Math.floor(available)}px`;
-        if (sidebar.style.getPropertyValue("--passport-sidebar-limit") !== limit) {
-          sidebar.style.setProperty("--passport-sidebar-limit", limit);
-        }
-      } else {
-        sidebar.style.removeProperty("--passport-sidebar-limit");
+      const panelAvailable = Math.max(0, Math.min(window.innerHeight - stickyTop - 20, mainRect.bottom - stickyTop - 8));
+      const limit = `${Math.floor(panelAvailable)}px`;
+      if (sidebar.style.getPropertyValue("--passport-sidebar-limit") !== limit) {
+        sidebar.style.setProperty("--passport-sidebar-limit", limit);
       }
       const target = dock.getBoundingClientRect();
       const scroll = window.scrollY;
@@ -112,14 +124,11 @@ export function PassportFlight() {
       const bodyPadding = parseFloat(getComputedStyle(body).paddingTop);
       const naturalDockTop = mainRect.top + bodyPadding - target.height - 12 + scroll;
       const end = Math.max(start + 100, naturalDockTop - stickyTop + 20);
-      const raw = desktop.matches && target.width > 0
+      const raw = target.width > 0
         ? Math.max(0, Math.min(1, (scroll - start) / (end - start))) : 0;
       const t = reduced.matches ? (raw >= .5 ? 1 : 0) : raw * raw * (3 - 2 * raw);
       if (t === 0) {
-        plane.removeAttribute("data-flight-position");
-        plane.style.removeProperty("--flight-left");
-        plane.style.removeProperty("--flight-top");
-        plane.style.removeProperty("--flight-width");
+        clearFlight();
         return;
       }
       const mix = (a: number, b: number) => a + (b - a) * t;
@@ -141,11 +150,16 @@ export function PassportFlight() {
       plane.style.setProperty("--flight-width", `${width}px`);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const syncScrollListener = () => {
+      window.removeEventListener("scroll", schedule);
+      if (desktop.matches) window.addEventListener("scroll", schedule, { passive: true });
+    };
+    const desktopChange = () => { syncScrollListener(); schedule(); };
     const resize = new ResizeObserver(schedule);
     resize.observe(hero); resize.observe(dock); resize.observe(header); resize.observe(body);
-    window.addEventListener("scroll", schedule, { passive: true });
+    syncScrollListener();
     window.addEventListener("resize", schedule);
-    desktop.addEventListener("change", schedule);
+    desktop.addEventListener("change", desktopChange);
     reduced.addEventListener("change", schedule);
     update();
     return () => {
@@ -153,7 +167,7 @@ export function PassportFlight() {
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
-      desktop.removeEventListener("change", schedule);
+      desktop.removeEventListener("change", desktopChange);
       reduced.removeEventListener("change", schedule);
       sidebar.style.removeProperty("--passport-sidebar-limit");
     };
@@ -186,7 +200,7 @@ export function PassportFlight() {
               const city = hit(event);
               if (city) choose(city);
             }}>
-            <Image src="/themes/passport/aircraft.webp" width={3240} height={660} alt="Airplane assembled from passport stamps around the world" sizes="(max-width: 940px) 92vw, 1280px" priority draggable={false} />
+            <Image src="/evidence/projects/will30-aircraft.webp" width={3240} height={660} alt="Airplane assembled from passport stamps around the world" sizes="(max-width: 940px) 92vw, 1280px" priority draggable={false} />
             {passportDestinations.map((city, index) => {
               const [x, y, width, height] = city.bounds;
               const selected = city.id === destination.id;
