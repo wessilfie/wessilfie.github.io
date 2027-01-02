@@ -265,7 +265,7 @@ export default function HomeDesignRouter() {
       <Header><SectionNav /></Header>
       {passport && <PassportFlight />}
       <div className="frame journey-body">
-        <About />
+        {passport ? <div className="passport-sidebar"><div className="passport-dock" aria-hidden="true" /><About /></div> : <About />}
         <main className="journal">
           <ProductWork />
           <section id="ai-projects" tabIndex={-1}>

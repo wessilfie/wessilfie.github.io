@@ -78,7 +78,7 @@ async function checkBio() {
     try {
       for (const [profile, widths] of [[mobile, [320, 360, 375, 390, 430]], [devices['iPad Mini'], [768]], [{}, [1024, 1440]]]) {
         const page = await browser.newPage(profile);
-        for (const theme of ['nyc', 'london', 'ams', 'sea', 'sydney']) {
+        for (const theme of ['nyc', 'london', 'ams', 'sea', 'sydney', 'passport']) {
           const url = new URL(base);
           if (theme !== 'nyc') url.searchParams.set('theme', theme);
           await page.goto(url.href, {waitUntil: 'domcontentloaded'});

@@ -48,27 +48,34 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   isolation: isolate;
   padding: 0 5px;
 }
+/* Real border masks extracted from the existing passport artwork; never
+   add labels or fake dates to the owner's navigation. */
+[data-theme="passport"] .station-stop:nth-child(1) { --stamp-mask: url("/themes/passport/nav-oval.webp"); --stamp-ink: #9e2038; --stamp-angle: -4deg; }
+[data-theme="passport"] .station-stop:nth-child(2) { --stamp-mask: url("/themes/passport/nav-rectangle.webp"); --stamp-ink: #173e6b; --stamp-angle: 3deg; }
+[data-theme="passport"] .station-stop:nth-child(3) { --stamp-mask: url("/themes/passport/nav-rounded.webp"); --stamp-ink: #20604b; --stamp-angle: -3deg; }
+[data-theme="passport"] .station-stop:nth-child(4) { --stamp-mask: url("/themes/passport/nav-entry.webp"); --stamp-ink: #9e2038; --stamp-angle: 3deg; }
+[data-theme="passport"] .station-stop:nth-child(5) { --stamp-mask: url("/themes/passport/nav-angled.webp"); --stamp-ink: #173e6b; --stamp-angle: -2deg; }
 [data-theme="passport"] .frame .station-stop > a::before {
   content: "";
   position: absolute;
-  inset: 8px -3px;
+  inset: 3px -8px;
   z-index: -1;
-  border: 1.5px solid #a91534;
-  border-radius: 3px 6px 4px 5px;
+  background: var(--stamp-ink);
+  mask: var(--stamp-mask) center / 100% 100% no-repeat;
   opacity: 0;
-  transform: rotate(-3deg) scale(1.08);
+  transform: rotate(var(--stamp-angle)) scale(1.10);
   transition: opacity 110ms, transform 150ms;
   pointer-events: none;
 }
 [data-theme="passport"] .frame .station-stop > a:is(:hover,:focus-visible,[aria-current]) {
   text-decoration: none;
-  color: #8d1430;
+  color: var(--stamp-ink);
 }
 [data-theme="passport"] .frame .station-stop > a:is(:hover,:focus-visible,[aria-current])::before {
-  opacity: 1;
-  transform: rotate(-3deg) scale(1);
+  opacity: .86;
+  transform: rotate(var(--stamp-angle)) scale(1);
 }
-[data-theme="passport"] .frame .station-stop > a:active::before { transform: rotate(-3deg) scale(.94); }
+[data-theme="passport"] .frame .station-stop > a:active::before { transform: rotate(var(--stamp-angle)) scale(.94); }
 [data-theme="passport"] .station-time { width: 185px; flex: 0 0 185px; }
 [data-theme="passport"] .passport-clock {
   line-height: 1.2;
@@ -94,21 +101,54 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   color: var(--passport-ink);
 }
 [data-theme="passport"] .passport-flight-inner {
-  display: grid;
-  grid-template-columns: clamp(228px, 21%, 264px) minmax(0,1fr);
-  align-items: center;
-  gap: 28px;
-  padding-block: 20px 26px;
+  padding-block: 16px 20px;
 }
-[data-theme="passport"] .passport-flight-label {
-  font: 400 clamp(24px,2.55vw,36px)/1.05 "Akwaaba Air", system-ui, sans-serif;
+[data-theme="passport"] .passport-hero-slot {
+  width: 100%;
+  aspect-ratio: 1080 / 220;
+  position: relative;
 }
 [data-theme="passport"] .passport-aircraft {
   position: relative;
   width: 100%;
-  max-width: 980px;
-  justify-self: end;
   isolation: isolate;
+  touch-action: manipulation;
+}
+[data-theme="passport"] .passport-aircraft[data-hovering="true"] { cursor: pointer; }
+[data-theme="passport"] .passport-aircraft[data-flight-position] {
+  position: fixed;
+  left: var(--flight-left);
+  top: var(--flight-top);
+  width: var(--flight-width);
+  z-index: 4;
+}
+[data-theme="passport"] .passport-dock { display: none; }
+@media (min-width: 941px) {
+  [data-theme="passport"] .passport-sidebar {
+    position: sticky;
+    top: calc(var(--sign-height, 120px) + 28px);
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    /* The dock's reserved normal-flow space starts in the tail of the hero,
+       so the biography and Work align at the top before the plane leaves it. */
+    --dock-height: max(63px, min(94px, 6.747vw));
+    margin-top: calc(-1 * var(--dock-height) - 12px);
+    max-height: calc(100dvh - var(--sign-height, 120px) - 48px);
+  }
+  [data-theme="passport"] .journey .passport-sidebar .about-stop {
+    position: static;
+    max-height: none;
+    min-height: 0;
+    flex: 0 1 auto;
+  }
+  [data-theme="passport"] .passport-dock {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1080 / 220;
+    flex: none;
+  }
 }
 [data-theme="passport"] .passport-aircraft > img {
   width: 100%;
@@ -122,7 +162,7 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   border: 1px solid transparent;
   border-radius: 5px;
   transition: border-color .12s, background .12s;
-  touch-action: manipulation;
+  pointer-events: none;
 }
 [data-theme="passport"] .passport-hotspot:focus-visible {
   border-color: #173e6b90;
@@ -149,7 +189,7 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   pointer-events: none;
 }
 @media (hover: hover) {
-  [data-theme="passport"] .passport-hotspot:hover {
+  [data-theme="passport"] .passport-hotspot[data-hover="true"] {
     border-color: #173e6b90;
     background: #ffffff26;
   }
@@ -206,18 +246,12 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   }
   [data-theme="passport"] .station-map { gap: 0; font-size: clamp(13px, 3.7vw, 17px); }
   [data-theme="passport"] .frame .station-stop > a { padding: 0 3px; }
-  [data-theme="passport"] .frame .station-stop > a::before { inset: 9px -1px; }
+  [data-theme="passport"] .frame .station-stop > a::before { inset: 6px -2px; }
   [data-theme="passport"] .station-time { width: 120px; }
   [data-theme="passport"] .passport-clock-value { display: grid; grid-template-columns: minmax(0,1fr); justify-content: stretch; text-align: right; gap: 0; font-size: 13px; }
   [data-theme="passport"] .passport-clock-label { font-size: 10px; }
   [data-theme="passport"] .passport-clock-city { white-space: nowrap; }
-  [data-theme="passport"] .passport-flight-inner {
-    grid-template-columns: minmax(0,1fr);
-    gap: 8px;
-    padding-block: 14px 17px;
-  }
-  [data-theme="passport"] .passport-flight-label { font-size: 22px; }
-  [data-theme="passport"] .passport-flight-label br { display: none; }
+  [data-theme="passport"] .passport-flight-inner { padding-block: 13px 17px; }
   [data-theme="passport"] .passport-hotspot { border-radius: 3px; }
 }
 @media (prefers-color-scheme: dark) {
@@ -246,4 +280,9 @@ html[data-theme="passport"], html body[data-theme="passport"] {
 @media (forced-colors: active) {
   [data-theme="passport"] .passport-clock { color: CanvasText; }
   [data-theme="passport"] .frame .station-stop > a:is(:hover,:focus-visible,[aria-current]) { color: LinkText; text-decoration: underline; }
+}
+
+@media (max-width: 370px) {
+  [data-theme="passport"] .frame .station-stop > a::before { inset-inline: 0; transform: rotate(var(--stamp-angle)) scale(1.02); }
+  [data-theme="passport"] .frame .station-stop > a:is(:hover,:focus-visible,[aria-current])::before { transform: rotate(var(--stamp-angle)) scale(1); }
 }

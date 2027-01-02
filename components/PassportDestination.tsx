@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   defaultPassportDestination,
   findPassportDestination,
   formatPassportTime,
   passportDestinations,
+  passportStampAt,
   type PassportDestination,
 } from "@/lib/passport-destinations";
 
@@ -61,25 +62,128 @@ export function PassportClock() {
 
 export function PassportFlight() {
   const { destination, selectDestination, press } = useContext(DestinationContext);
+  const slot = useRef<HTMLDivElement>(null);
+  const aircraft = useRef<HTMLDivElement>(null);
+  const buttons = useRef<Array<HTMLButtonElement | null>>([]);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string>(destination.id);
+
+  // One real aircraft and one set of buttons, moving from a fixed-size hero
+  // slot into the reserved area in the desktop biography column. The slot
+  // remains in the document, so scrolling never reflows the article.
+  useLayoutEffect(() => {
+    const hero = slot.current;
+    const plane = aircraft.current;
+    const dock = document.querySelector<HTMLElement>(".passport-dock");
+    const header = document.querySelector<HTMLElement>(".journey-bar");
+    const about = document.querySelector<HTMLElement>(".passport-sidebar .about-stop");
+    const journal = document.querySelector<HTMLElement>(".journey .journal");
+    if (!hero || !plane || !dock || !header || !about || !journal) return;
+    const desktop = window.matchMedia("(min-width: 941px)");
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const source = hero.getBoundingClientRect();
+      const target = dock.getBoundingClientRect();
+      const headerBottom = header.getBoundingClientRect().bottom;
+      const raw = desktop.matches && target.width > 0
+        ? Math.max(0, Math.min(1, (headerBottom + source.height - source.bottom) / Math.max(1, source.height))) : 0;
+      const t = reduced.matches ? (raw >= .5 ? 1 : 0) : raw * raw * (3 - 2 * raw);
+      if (t === 0) {
+        plane.removeAttribute("data-flight-position");
+        plane.style.removeProperty("--flight-left");
+        plane.style.removeProperty("--flight-top");
+        plane.style.removeProperty("--flight-width");
+        return;
+      }
+      const mix = (a: number, b: number) => a + (b - a) * t;
+      plane.dataset.flightPosition = t >= 1 ? "docked" : "moving";
+      // Stay in the space between the masthead and the body while shrinking.
+      // Once the whole plane fits in the left column, it can settle into the
+      // dock without having to move over the right-hand article.
+      const left = mix(source.left, target.left);
+      const aboutTop = about.getBoundingClientRect().top;
+      const journalRect = journal.getBoundingClientRect();
+      const available = Math.max(0, Math.min(aboutTop, journalRect.top) - headerBottom - 8);
+      const maxWidth = Math.max(target.width, available * 1080 / 220);
+      const width = t >= 1 ? target.width : Math.min(mix(source.width, target.width), maxWidth);
+      const bottomLimit = left + width > journalRect.left ? Math.min(aboutTop, journalRect.top) : aboutTop;
+      const maxTop = bottomLimit - width * 220 / 1080 - 4;
+      const top = t >= 1 ? target.top : Math.min(maxTop, Math.max(headerBottom + 4, mix(source.top, target.top)));
+      plane.style.setProperty("--flight-left", `${left}px`);
+      plane.style.setProperty("--flight-top", `${top}px`);
+      plane.style.setProperty("--flight-width", `${width}px`);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(hero); resize.observe(dock); resize.observe(header);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    desktop.addEventListener("change", schedule);
+    reduced.addEventListener("change", schedule);
+    update();
+    return () => {
+      resize.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      desktop.removeEventListener("change", schedule);
+      reduced.removeEventListener("change", schedule);
+    };
+  }, []);
+
+  function hit(event: React.MouseEvent<HTMLDivElement> | React.PointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    return passportStampAt((event.clientX - rect.left) / rect.width * 1080, (event.clientY - rect.top) / rect.height * 220, rect.width);
+  }
+
+  function choose(city: PassportDestination) {
+    setFocusId(city.id);
+    selectDestination(city);
+  }
+
   return (
     <div className="passport-flight">
       <div className="frame passport-flight-inner">
-        <div className="passport-flight-label">A world of<br /> work &amp; ideas</div>
         <span role="status" className="sr-only">{press ? `Destination changed to ${destination.city}.` : ""}</span>
-        <div className="passport-aircraft" role="group" aria-label="Passport stamp destinations">
-          <Image src="/themes/passport/aircraft.webp" width={3240} height={660} alt="Airplane assembled from passport stamps around the world" sizes="(max-width: 940px) 92vw, 980px" priority />
-          {passportDestinations.map(city => {
-            const [x, y, width, height] = city.bounds;
-            const selected = city.id === destination.id;
-            return (
-              <button key={city.id} type="button"
-                className="passport-hotspot" aria-label={`Set destination to ${city.label}`} aria-pressed={selected} title={city.label} data-label={city.city}
-                style={{ left: `${x / 1080 * 100}%`, top: `${y / 220 * 100}%`, width: `${width / 1080 * 100}%`, height: `${height / 220 * 100}%` }}
-                onClick={() => selectDestination(city)}>
-                {selected && press > 0 && <span key={press} className="passport-hotspot-press" aria-hidden="true" />}
-              </button>
-            );
-          })}
+        <div className="passport-hero-slot" ref={slot}>
+          <div className="passport-aircraft" ref={aircraft}
+            role="group" aria-label="Passport stamps. Use arrow keys to explore destinations."
+            data-hovering={hovered ? "true" : undefined} title={findPassportDestination(hovered)?.label}
+            onPointerMove={event => {
+              if (event.pointerType === "mouse") setHovered(hit(event)?.id ?? null);
+            }}
+            onPointerLeave={() => setHovered(null)}
+            onClick={event => {
+              if (event.detail === 0) return;
+              const city = hit(event);
+              if (city) choose(city);
+            }}>
+            <Image src="/themes/passport/aircraft.webp" width={3240} height={660} alt="Airplane assembled from passport stamps around the world" sizes="(max-width: 940px) 92vw, 1280px" priority draggable={false} />
+            {passportDestinations.map((city, index) => {
+              const [x, y, width, height] = city.bounds;
+              const selected = city.id === destination.id;
+              return (
+                <button key={city.id} ref={element => { buttons.current[index] = element; }} type="button"
+                  className="passport-hotspot" aria-label={`Set destination to ${city.label}`} aria-pressed={selected}
+                  data-label={city.city} data-hover={hovered === city.id ? "true" : undefined}
+                  tabIndex={focusId === city.id ? 0 : -1}
+                  style={{ left: `${x / 1080 * 100}%`, top: `${y / 220 * 100}%`, width: `${width / 1080 * 100}%`, height: `${height / 220 * 100}%` }}
+                  onFocus={() => setFocusId(city.id)}
+                  onClick={event => { if (event.detail === 0) choose(city); }}
+                  onKeyDown={event => {
+                    const count = passportDestinations.length;
+                    const next = event.key === "Home" ? 0 : event.key === "End" ? count - 1
+                      : event.key === "ArrowRight" || event.key === "ArrowDown" ? (index + 1) % count
+                      : event.key === "ArrowLeft" || event.key === "ArrowUp" ? (index + count - 1) % count : -1;
+                    if (next >= 0) { event.preventDefault(); buttons.current[next]?.focus({ preventScroll: true }); }
+                  }}>
+                  {selected && press > 0 && <span key={press} className="passport-hotspot-press" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
