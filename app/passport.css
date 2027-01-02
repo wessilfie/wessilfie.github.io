@@ -123,7 +123,7 @@ html[data-theme="passport"], html body[data-theme="passport"] {
   z-index: 4;
 }
 [data-theme="passport"] .passport-dock { display: none; }
-@media (min-width: 941px) {
+@media (min-width: 941px) and (min-height: 541px) {
   [data-theme="passport"] .passport-sidebar {
     position: sticky;
     top: calc(var(--sign-height, 120px) + 28px);
@@ -135,14 +135,38 @@ html[data-theme="passport"], html body[data-theme="passport"] {
        so the biography and Work align at the top before the plane leaves it. */
     --dock-height: max(63px, min(94px, 6.747vw));
     margin-top: calc(-1 * var(--dock-height) - 12px);
-    max-height: calc(100dvh - var(--sign-height, 120px) - 48px);
+    max-height: var(--passport-sidebar-limit, calc(100dvh - var(--sign-height, 120px) - 48px));
   }
   [data-theme="passport"] .journey .passport-sidebar .about-stop {
     position: static;
     max-height: none;
     min-height: 0;
     flex: 0 1 auto;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #839aab transparent;
+    scrollbar-gutter: stable;
+    margin: 0;
+    padding: 2px 6px 5px 0;
   }
+  [data-theme="passport"] .passport-sidebar[data-bio-more="true"] .about-stop:not(:focus-within) {
+    mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 14px), transparent 100%);
+  }
+  [data-theme="passport"] .passport-bio-scroll {
+    display: flex;
+    align-items: center;
+    flex: none;
+    min-height: 32px;
+    margin-top: -6px;
+    padding: 0 8px 0 0;
+    background: transparent;
+    border: 0;
+    color: var(--link);
+    font: 600 13px/1.2 var(--font-body);
+    text-align: left;
+    cursor: pointer;
+  }
+  [data-theme="passport"] .passport-bio-scroll:hover { text-decoration: underline; text-underline-offset: 3px; }
   [data-theme="passport"] .passport-dock {
     display: block;
     width: 100%;
@@ -285,4 +309,17 @@ html[data-theme="passport"], html body[data-theme="passport"] {
 @media (max-width: 370px) {
   [data-theme="passport"] .frame .station-stop > a::before { inset-inline: 0; transform: rotate(var(--stamp-angle)) scale(1.02); }
   [data-theme="passport"] .frame .station-stop > a:is(:hover,:focus-visible,[aria-current])::before { transform: rotate(var(--stamp-angle)) scale(1); }
+}
+
+/* On short, wide windows there is too little vertical room for a pinned
+   aircraft, readable biography and footer. Keep the content in normal flow. */
+@media (min-width: 941px) and (max-height: 540px) {
+  [data-theme="passport"] .journey .passport-sidebar .about-stop {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+  [data-theme="passport"] .passport-bio-scroll { display: none; }
 }

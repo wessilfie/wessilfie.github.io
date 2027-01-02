@@ -358,6 +358,9 @@ html[data-theme=sea], html body[data-theme=sea] {
 /* Brand marks sit on the same line as their labels, never above a link. */
 .via:has(.via-mark) { display: inline-block; white-space: nowrap; }
 .via-unit { display: inline-block; white-space: nowrap; }
+/* A three-word school name can break at its natural word spaces. A word
+   joiner keeps the final word, its mark and following punctuation together. */
+.via.via-wrap, .via-unit.via-unit-wrap { display: inline; white-space: normal; }
 /* Only the empty inline box contributes to the baseline. Paint the cropped
    wordmarks as backgrounds so their full image sizes cannot stretch a line. */
 .via-mark {

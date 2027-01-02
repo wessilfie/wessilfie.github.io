@@ -18,7 +18,7 @@ async function checkBio() {
 
   for (const mark of marks) {
     const link = mark.parentElement;
-    const text = link.firstElementChild.getBoundingClientRect();
+    const text = [...link.firstElementChild.getClientRects()].at(-1);
     const icon = mark.getBoundingClientRect();
     const style = getComputedStyle(link);
     const em = parseFloat(style.fontSize);
@@ -31,7 +31,7 @@ async function checkBio() {
         Math.abs(icon.y + icon.height / 2 - text.y - text.height / 2) > .2 * em)
       fail('detached icon');
     const unit = link.closest('.via-unit') || link;
-    if (unit.getBoundingClientRect().height > line + 1) fail('tall link');
+    if (!link.classList.contains('via-wrap') && unit.getBoundingClientRect().height > line + 1) fail('tall link');
     // A clipped image can look correct even when it has a huge layout box.
     for (const child of mark.children) {
       const box = child.getBoundingClientRect();

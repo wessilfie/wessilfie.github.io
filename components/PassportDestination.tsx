@@ -75,20 +75,45 @@ export function PassportFlight() {
     const hero = slot.current;
     const plane = aircraft.current;
     const dock = document.querySelector<HTMLElement>(".passport-dock");
+    const sidebar = document.querySelector<HTMLElement>(".passport-sidebar");
+    const body = document.querySelector<HTMLElement>(".journey-body");
     const header = document.querySelector<HTMLElement>(".journey-bar");
     const about = document.querySelector<HTMLElement>(".passport-sidebar .about-stop");
     const journal = document.querySelector<HTMLElement>(".journey .journal");
-    if (!hero || !plane || !dock || !header || !about || !journal) return;
-    const desktop = window.matchMedia("(min-width: 941px)");
+    if (!hero || !plane || !dock || !header || !about || !journal || !sidebar || !body) return;
+    const desktop = window.matchMedia("(min-width: 941px) and (min-height: 541px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     const update = () => {
       frame = 0;
       const source = hero.getBoundingClientRect();
-      const target = dock.getBoundingClientRect();
       const headerBottom = header.getBoundingClientRect().bottom;
+      const stickyTop = headerBottom + 28;
+      const mainRect = body.getBoundingClientRect();
+      // A fixed viewport-height panel cannot reach its parent's end while
+      // staying pinned: CSS pushes the entire panel above the masthead.
+      // Reduce its available height as the main boundary approaches instead.
+      if (desktop.matches) {
+        const available = Math.max(0, Math.min(window.innerHeight - stickyTop - 20, mainRect.bottom - stickyTop - 8));
+        const limit = `${Math.floor(available)}px`;
+        if (sidebar.style.getPropertyValue("--passport-sidebar-limit") !== limit) {
+          sidebar.style.setProperty("--passport-sidebar-limit", limit);
+        }
+      } else {
+        sidebar.style.removeProperty("--passport-sidebar-limit");
+      }
+      const target = dock.getBoundingClientRect();
+      const scroll = window.scrollY;
+      const initialTop = source.top + scroll;
+      const start = Math.max(0, initialTop - headerBottom - 16);
+      // The reserved dock begins just before the biography in normal flow.
+      // End the flight just after its own sticky threshold, not an arbitrary
+      // number of pixels after it. This keeps the reverse path identical.
+      const bodyPadding = parseFloat(getComputedStyle(body).paddingTop);
+      const naturalDockTop = mainRect.top + bodyPadding - target.height - 12 + scroll;
+      const end = Math.max(start + 100, naturalDockTop - stickyTop + 20);
       const raw = desktop.matches && target.width > 0
-        ? Math.max(0, Math.min(1, (headerBottom + source.height - source.bottom) / Math.max(1, source.height))) : 0;
+        ? Math.max(0, Math.min(1, (scroll - start) / (end - start))) : 0;
       const t = reduced.matches ? (raw >= .5 ? 1 : 0) : raw * raw * (3 - 2 * raw);
       if (t === 0) {
         plane.removeAttribute("data-flight-position");
@@ -99,9 +124,9 @@ export function PassportFlight() {
       }
       const mix = (a: number, b: number) => a + (b - a) * t;
       plane.dataset.flightPosition = t >= 1 ? "docked" : "moving";
-      // Stay in the space between the masthead and the body while shrinking.
-      // Once the whole plane fits in the left column, it can settle into the
-      // dock without having to move over the right-hand article.
+      // The easing naturally scales the plane into the left column while
+      // staying in the hero's vertical airspace. Bound its footprint only
+      // when an unusually short viewport would otherwise cover content.
       const left = mix(source.left, target.left);
       const aboutTop = about.getBoundingClientRect().top;
       const journalRect = journal.getBoundingClientRect();
@@ -110,14 +135,14 @@ export function PassportFlight() {
       const width = t >= 1 ? target.width : Math.min(mix(source.width, target.width), maxWidth);
       const bottomLimit = left + width > journalRect.left ? Math.min(aboutTop, journalRect.top) : aboutTop;
       const maxTop = bottomLimit - width * 220 / 1080 - 4;
-      const top = t >= 1 ? target.top : Math.min(maxTop, Math.max(headerBottom + 4, mix(source.top, target.top)));
+      const top = t >= 1 ? target.top : Math.min(maxTop, mix(headerBottom + 16, stickyTop));
       plane.style.setProperty("--flight-left", `${left}px`);
       plane.style.setProperty("--flight-top", `${top}px`);
       plane.style.setProperty("--flight-width", `${width}px`);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
     const resize = new ResizeObserver(schedule);
-    resize.observe(hero); resize.observe(dock); resize.observe(header);
+    resize.observe(hero); resize.observe(dock); resize.observe(header); resize.observe(body);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     desktop.addEventListener("change", schedule);
@@ -130,6 +155,7 @@ export function PassportFlight() {
       window.removeEventListener("resize", schedule);
       desktop.removeEventListener("change", schedule);
       reduced.removeEventListener("change", schedule);
+      sidebar.style.removeProperty("--passport-sidebar-limit");
     };
   }, []);
 
